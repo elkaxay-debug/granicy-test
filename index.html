@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тест: насколько вы держите свои границы</title>
+<meta name="claude:search" content="Короткий психологический тест-самопроверка из 16 утверждений о личных границах: умение сказать «нет», чувство вины, удержание границы под давлением и склонность закрываться. Человек отвечает по шкале от «почти никогда» до «почти всегда» и получает один из четырёх профилей с пояснением и первым шагом. Спокойный молочно-терракотовый стиль, вопросы по одному на экране, полоса прогресса.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F7F1EC,#1C1714);--card:light-dark(#FFFBF7,#28201B);--card2:light-dark(#EFE4DA,#33291F);--ink:light-dark(#2B2420,#F3EAE2);--mute:light-dark(#6B5D53,#BBA99B);--acc:light-dark(#A0523D,#E0937A);--on:light-dark(#FFFBF7,#1C1714)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip;min-height:100vh;background-image:radial-gradient(40vmax 40vmax at 100% 0,color-mix(in srgb,var(--acc) 18%,transparent),transparent 70%),radial-gradient(35vmax 35vmax at 0 100%,color-mix(in srgb,var(--acc) 12%,transparent),transparent 70%)}
+h1,h2,.serif{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+em{color:var(--acc);font-style:italic}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+main{max-width:720px;margin:0 auto;padding:28px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);margin-bottom:22px}
+.top b{color:var(--ink)}
+.card{background:var(--card);border-radius:28px;padding:30px 24px;box-shadow:0 12px 40px color-mix(in srgb,var(--ink) 8%,transparent)}
+.view{display:none}.view.on{display:block;animation:up .35s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 26px;border-radius:999px;border:1.5px solid var(--acc);background:var(--acc);color:var(--on);font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--acc)}
+.fine{font-size:14px;color:var(--mute)}
+</style>
+<main>
+<div class="top"><span><b>Эльмира Pro</b> · психолог</span><span>@psychologist_elmira</span></div>
+
+<style>
+.hero{display:grid;gap:22px}
+.hero h1{font-size:clamp(36px,7vw,52px)}
+.cover{width:100%;height:auto;max-height:300px;object-fit:cover;object-position:50% 22%;border-radius:20px;display:block}
+.facts{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700}
+</style>
+<section class="view on" id="v-start">
+<div class="card hero">
+<img class="cover" src="img/cover.jpg" alt="Женщина спокойно стоит у садовой калитки, рука на калитке" width="900" height="1125">
+<h1>Насколько вы <em>держите</em> свои границы?</h1>
+<p>16 коротких утверждений о том, как вы ведёте себя с мужем, детьми, родными и на работе. Отвечайте честно, как обычно бывает, а не как «правильно».</p>
+<div class="facts"><span class="chip">3 минуты</span><span class="chip">4 возможных результата</span><span class="chip">без регистрации</span></div>
+<div><button class="btn" id="go">Начать тест</button></div>
+<p class="fine">Это самопроверка, а не диагноз. Она помогает заметить, где вам труднее всего, и с чего начать.</p>
+</div>
+</section>
+
+<style>
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin:4px 0 22px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:9px;transition:width .3s}
+.qn{font-size:14px;color:var(--mute);font-weight:700}
+.q{font-size:clamp(26px,5vw,36px);margin:10px 0 24px;min-height:2.2em}
+.opts{display:grid;gap:10px}
+.opt{text-align:start;min-height:56px;padding:12px 20px;border-radius:20px;border:1.5px solid var(--card2);background:var(--card);color:var(--ink);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.opt:hover{border-color:var(--acc)}
+.opt.sel{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.opt span{font-weight:500;font-size:14px;opacity:.75}
+.nav{display:flex;justify-content:space-between;margin-top:18px}
+.link{background:none;border:0;color:var(--mute);min-height:44px;padding:0 6px;text-decoration:underline}
+</style>
+<section class="view" id="v-q">
+<div class="card">
+<div class="qn" id="qn"></div>
+<div class="bar"><i id="prog"></i></div>
+<h2 class="q" id="qt"></h2>
+<div class="opts" id="opts"></div>
+<div class="nav"><button class="link" id="back">← Назад</button><span class="fine" id="zone"></span></div>
+</div>
+</section>
+
+<style>
+.res{display:grid;gap:20px}
+.kicker{font-size:15px;color:var(--mute);font-weight:700}
+.res h1{font-size:clamp(38px,7vw,52px)}
+.res .lead{font-size:18px}
+.zones{display:grid;gap:12px;background:var(--card2);border-radius:22px;padding:18px}
+.z{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px}
+.z b{font-weight:700}
+.z .t{grid-column:1/-1;height:10px;border-radius:9px;background:var(--card);overflow:hidden}
+.z .t i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.z.low b{color:var(--acc)}
+.step{border-left:4px solid var(--acc);padding:4px 0 4px 16px}
+.step h2{font-size:28px;margin-bottom:6px}
+.say{font-family:"Cormorant Garamond",Georgia,serif;font-size:24px;font-style:italic;color:var(--acc);margin:8px 0 0}
+.cta{display:grid;gap:12px;background:var(--acc);color:var(--on);border-radius:24px;padding:22px}
+.cta h2{font-size:30px}
+.cta .row{display:flex;flex-wrap:wrap;gap:10px}
+.cta .btn{background:var(--on);color:var(--acc);border-color:var(--on)}
+.cta .btn.ghost{background:transparent;color:var(--on)}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+</style>
+<style>.pimg{width:100%;height:auto;max-height:380px;object-fit:cover;object-position:50% 25%;border-radius:20px;display:block;margin-bottom:18px}</style>
+<section class="view" id="v-res">
+<div class="card res">
+<img class="pimg" id="rimg" alt="" width="900" height="1125">
+<div class="kicker">Ваш результат</div>
+<h1 id="rname"></h1>
+<p class="lead" id="rtext"></p>
+<p id="rextra" hidden></p>
+<div>
+<div class="kicker" style="margin-bottom:10px">Где вам труднее всего (чем длиннее полоса, тем труднее)</div>
+<div class="zones" id="zones"></div>
+</div>
+<div class="step">
+<h2 id="sname"></h2>
+<p id="stext" style="margin:0"></p>
+<p class="say" id="ssay"></p>
+</div>
+<div class="cta">
+<h2>Хотите разобрать именно вашу ситуацию?</h2>
+<p style="margin:0">Напишите мне слово <b>РАЗБОР</b>. Бесплатная диагностика 40 минут: посмотрим, где ваши границы проседают и что с этим делать.</p>
+<div class="row">
+<a class="btn" href="https://t.me/elmira_psyholog">Написать в Telegram</a>
+<a class="btn ghost" href="https://ig.me/m/psychologist_elmira">Написать в Instagram</a>
+</div>
+<p class="fine" style="color:inherit;opacity:.85;margin:0">Telegram: @elmira_psyholog · Instagram: @psychologist_elmira</p>
+</div>
+<div class="tools">
+<button class="btn ghost" id="copy">Скопировать результат</button>
+<button class="link" id="again">Пройти заново</button>
+<span class="fine" id="copied" aria-live="polite"></span>
+</div>
+<p class="fine">Это самопроверка, а не психологический диагноз. Если вам дома страшно, вам угрожают или вас бьют, это уже вопрос безопасности, а не границ: звоните 112.</p>
+</div>
+</section>
+<p class="fine" style="text-align:center;margin-top:24px">Эльмира Хайретдинова · психолог, сексолог · Эльмира Pro</p>
+</main>
+
+<script>
+{
+const Z={a:"Сказать «нет» и попросить",b:"Вина за чужие чувства",c:"Удержать, когда давят",d:"Закрываться, чтобы не ранили"};
+const Q=[
+["a","Я соглашаюсь, хотя внутри очень хочу отказаться."],
+["b","Если кто-то рядом расстроен, мне кажется, что это я виновата или должна всё исправить."],
+["c","Я говорю «больше так не надо», а потом всё возвращается, и я молчу."],
+["d","Я ни с кем не делюсь тем, что меня по-настоящему беспокоит."],
+["a","Прежде чем о чём-то попросить, я долго извиняюсь и объясняю."],
+["b","Когда я делаю что-то для себя, мне неловко, будто я кого-то обделяю."],
+["c","Если на мою просьбу обижаются, я забираю её обратно."],
+["d","Мне легче отдалиться от человека, чем сказать, что меня задело."],
+["a","Я жду, что близкие сами догадаются, что мне нужно."],
+["b","Фраза «ты только о себе думаешь» заставляет меня передумать."],
+["c","Я терплю, пока не накопится, а потом срываюсь."],
+["d","Когда мне предлагают помощь, я отказываюсь, даже если она нужна."],
+["a","Когда за меня решают или меня перебивают, я не говорю, что мне это неприятно."],
+["b","Я отвечаю на звонки и сообщения в любое время, даже когда очень устала."],
+["c","После ссоры я извиняюсь первой, даже если не была неправа."],
+["d","Я заранее держу дистанцию, чтобы меня не смогли ранить."]];
+const O=[["Почти никогда",0],["Иногда",1],["Часто",2],["Почти всегда",3]];
+const P={
+soft:{n:"«Удобная»",t:"Вы часто ставите чужие желания и настроение выше своих. Соглашаетесь, когда хочется отказаться, и чувствуете вину, когда выбираете себя. Со стороны вы надёжная и понимающая. А внутри копится усталость, и кажется, что вас не видят."},
+guilt:{n:"«Держу, но с чувством вины»",t:"Вы уже умеете сказать, что вам не подходит. Но это даётся дорого: потом вы прокручиваете разговор, сомневаетесь и иногда сдаёте назад, если на вас обиделись. Граница есть, просто пока она держится на силе воли, а не на спокойной уверенности."},
+wall:{n:"«Стена»",t:"Вы хорошо защищены: не жалуетесь, не просите, держите дистанцию. Обычно так закрываются после того, как однажды пустили близко и стало больно. Стена спасает от новых ран, но внутри неё одиноко. Границы бывают не только стеной, но и воротами, которые вы открываете сами."},
+gate:{n:"«Ворота»",t:"У вас гибкие границы. Вы умеете сказать «нет» без долгих оправданий, просить прямо и при этом оставаться близкой с людьми. Сложные ситуации бывают у всех, но в целом вы держите баланс между своими желаниями и чужими."}};
+const S={
+a:{n:"Первый шаг: пауза перед «да»",t:"Не отвечайте сразу. Возьмите время, чтобы понять, хотите ли вы этого на самом деле. И вернитесь с ответом, как обещали.",s:"«Мне нужно подумать. Отвечу завтра»."},
+b:{n:"Первый шаг: чьё это чувство?",t:"Когда рядом кто-то расстроен, спросите себя: это я сделала что-то не так, или у человека просто свой плохой день? За чувства другого взрослого вы не отвечаете.",s:"«Это его плохой день. Не мой»."},
+c:{n:"Первый шаг: граница про то, что сделаете вы",t:"Вместо «ты больше не будешь» скажите, что будете делать вы, если это повторится. И делайте это каждый раз. Так граница перестаёт зависеть от его настроения.",s:"«Если ты повышаешь голос, я заканчиваю разговор»."},
+d:{n:"Первый шаг: приоткрыть ворота",t:"Не нужно открываться всем. Выберите одного человека, которому доверяете чуть больше, и расскажите ему одну небольшую честную вещь о себе.",s:"«Мне сейчас непросто. Можно я просто расскажу?»"}};
+const $=i=>document.getElementById(i);
+let st={v:"start",i:0,ans:[]};
+const show=v=>{for(const s of document.querySelectorAll(".view"))s.classList.toggle("on",s.id==="v-"+v);st.v=v;window.scrollTo(0,0)};
+const drawQ=()=>{const i=st.i,[z,t]=Q[i];$("qn").textContent="Вопрос "+(i+1)+" из "+Q.length;$("prog").style.width=(i/Q.length*100)+"%";$("qt").textContent=t;$("zone").textContent=Z[z];
+$("opts").innerHTML=O.map(([l,v])=>'<button class="opt'+(st.ans[i]===v?' sel':'')+'" data-v="'+v+'">'+l+'<span>'+v+'</span></button>').join("");$("back").style.visibility=i?"visible":"hidden"};
+const calc=()=>{const sum={a:0,b:0,c:0,d:0};Q.forEach(([z],i)=>sum[z]+=st.ans[i]||0);const soft=sum.a+sum.b+sum.c;let k=soft>=22?"soft":sum.d>=7?"wall":soft>=12?"guilt":"gate";const weak=["a","b","c","d"].sort((x,y)=>sum[y]-sum[x])[0];return{sum,soft,k,weak}};
+const drawR=()=>{const r=calc(),p=P[r.k],s=S[r.weak];$("rname").textContent=p.n;const im=$("rimg");im.src="img/"+{soft:"udobnaya",guilt:"vina",wall:"stena",gate:"vorota"}[r.k]+".jpg";im.alt="Иллюстрация к профилю "+p.n;$("rtext").textContent=p.t;
+const ex=$("rextra");if(r.k==="soft"&&r.sum.d>=7){ex.hidden=false;ex.textContent="И ещё: по ответам видно, что вы при этом закрываетесь и мало кому доверяете. Так часто бывает после долгих лет терпения: снаружи уступаю, внутри никого не пускаю."}else ex.hidden=true;
+$("zones").innerHTML=["a","b","c","d"].map(z=>'<div class="z'+(z===r.weak?' low':'')+'"><b>'+Z[z]+'</b><span>'+r.sum[z]+' из 12</span><div class="t"><i style="width:'+Math.round(r.sum[z]/12*100)+'%"></i></div></div>').join("");
+$("sname").textContent=s.n;$("stext").textContent=s.t;$("ssay").textContent=s.s;$("copied").textContent=""};
+const save=()=>window.claude?.hot?.snapshot?.(()=>st);
+const render=()=>{if(st.v==="q")drawQ();if(st.v==="res")drawR();show(st.v)};
+$("go").onclick=()=>{st={v:"q",i:0,ans:[]};render();save()};
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;st.ans[st.i]=+b.dataset.v;if(st.i<Q.length-1){st.i++;st.v="q"}else st.v="res";render();save()};
+$("back").onclick=()=>{if(st.i>0){st.i--;render();save()}};
+$("again").onclick=()=>{st={v:"start",i:0,ans:[]};render();save()};
+$("copy").onclick=async()=>{const r=calc(),txt="Мой результат теста на границы: "+P[r.k].n+". Труднее всего: "+Z[r.weak].toLowerCase()+". РАЗБОР";try{await navigator.clipboard.writeText(txt);$("copied").textContent="Скопировано. Можно вставить в сообщение мне."}catch(e){$("copied").textContent=txt}};
+const start=d=>{if(d&&d.v){st=d;render()}};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
