@@ -18,6 +18,7 @@ button{font:inherit;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <style>
@@ -75,6 +76,39 @@ main{max-width:720px;margin:0 auto;padding:28px 18px 40px}
 </div>
 </section>
 
+
+<style>
+.ask{display:grid;gap:18px}
+.ask h2{font-size:clamp(28px,6vw,38px)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.pick{min-height:48px;padding:0 18px;border-radius:999px;border:1.5px solid var(--acc);background:transparent;color:var(--acc);font-weight:700}
+.pick.sel{background:var(--acc);color:var(--on)}
+textarea{width:100%;min-height:96px;border-radius:18px;border:1.5px solid var(--card2);background:var(--card);color:var(--ink);font:inherit;padding:12px 16px;resize:vertical}
+.wait{display:grid;gap:14px;justify-items:start}
+</style>
+<section class="view" id="v-ask">
+<div class="card ask">
+<div class="kicker">Последний шаг перед результатом</div>
+<h2>Где вам сейчас тяжелее всего держать себя?</h2>
+<div class="chips" id="sph">
+<button class="pick" data-s="husband">С мужем</button><button class="pick" data-s="family">С родными</button><button class="pick" data-s="work">На работе</button><button class="pick" data-s="kids">С детьми</button><button class="pick" data-s="all">Везде понемногу</button>
+</div>
+<label for="wish" class="fine">Что бы вам хотелось изменить? Можно в двух словах или пропустить.</label>
+<textarea id="wish" maxlength="500" placeholder="Например: перестать соглашаться на всё"></textarea>
+<div><button class="btn" id="send">Показать мой результат</button></div>
+<p class="fine" id="askmsg" aria-live="polite"></p>
+</div>
+</section>
+<section class="view" id="v-sub">
+<div class="card wait">
+<div class="kicker">Результат почти готов</div>
+<h2 style="font-size:clamp(28px,6vw,38px)">Подпишитесь на канал, чтобы увидеть результат</h2>
+<p style="margin:0">Результат теста и личный разбор я отправляю подписчицам канала «Границы»: там каждую неделю выходят новые серии и спокойные фразы для трудных разговоров.</p>
+<div><button class="btn" id="subgo">Подписаться на канал</button></div>
+<div><button class="btn ghost" id="subchk">Я подписалась, показать результат</button></div>
+<p class="fine" id="submsg" aria-live="polite"></p>
+</div>
+</section>
 <style>
 .res{display:grid;gap:20px}
 .kicker{font-size:15px;color:var(--mute);font-weight:700}
@@ -113,7 +147,7 @@ main{max-width:720px;margin:0 auto;padding:28px 18px 40px}
 <p id="stext" style="margin:0"></p>
 <p class="say" id="ssay"></p>
 </div>
-<div class="cta">
+<div class="cta" id="cta">
 <h2>Хотите разобрать именно вашу ситуацию?</h2>
 <p style="margin:0">Напишите мне слово <b>РАЗБОР</b>. Бесплатная диагностика 40 минут: посмотрим, где ваши границы проседают и что с этим делать.</p>
 <div class="row">
@@ -173,11 +207,28 @@ const calc=()=>{const sum={a:0,b:0,c:0,d:0};Q.forEach(([z],i)=>sum[z]+=st.ans[i]
 const drawR=()=>{const r=calc(),p=P[r.k],s=S[r.weak];$("rname").textContent=p.n;const im=$("rimg");im.src="img/"+{soft:"udobnaya",guilt:"vina",wall:"stena",gate:"vorota"}[r.k]+".jpg";im.alt="Иллюстрация к профилю "+p.n;$("rtext").textContent=p.t;
 const ex=$("rextra");if(r.k==="soft"&&r.sum.d>=7){ex.hidden=false;ex.textContent="И ещё: по ответам видно, что вы при этом закрываетесь и мало кому доверяете. Так часто бывает после долгих лет терпения: снаружи уступаю, внутри никого не пускаю."}else ex.hidden=true;
 $("zones").innerHTML=["a","b","c","d"].map(z=>'<div class="z'+(z===r.weak?' low':'')+'"><b>'+Z[z]+'</b><span>'+r.sum[z]+' из 12</span><div class="t"><i style="width:'+Math.round(r.sum[z]/12*100)+'%"></i></div></div>').join("");
+if(inTG){$("cta").innerHTML='<h2>'+(st.sent?"Я отправила вам разбор в чат":"Хотите разобрать вашу ситуацию?")+'</h2><p style="margin:0">'+(st.sent?"Загляните в чат с ботом: там ваш результат, первый шаг и запись на бесплатную диагностику.":"Бесплатная диагностика 40 минут: посмотрим, где ваши границы проседают и что с этим делать.")+'</p><div class="row"><a class="btn" href="https://calendar.app.google/8CZfbbYYepurK6oZ7" target="_blank" rel="noopener">Записаться на диагностику</a></div>'}
 $("sname").textContent=s.n;$("stext").textContent=s.t;$("ssay").textContent=s.s;$("copied").textContent=""};
+
+const API="__API_URL__";
+const TG=window.Telegram&&window.Telegram.WebApp;const inTG=!!(TG&&TG.initData);
+if(TG){try{TG.ready();TG.expand()}catch(e){}}
+let ask={sphere:"",wish:""};
+const post=async body=>{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({initData:TG.initData},body))});return r.json()};
+const finishTG=async()=>{const r=calc();$("askmsg").textContent="Секунду, готовлю результат…";$("send").disabled=true;
+ try{try{await new Promise(res=>TG.requestWriteAccess?TG.requestWriteAccess(()=>res()):res())}catch(e){}
+  const d=await post({k:r.k,weak:r.weak,sum:r.sum,sphere:ask.sphere,wish:ask.wish});
+  if(!d.ok){$("askmsg").textContent="Не получилось связаться с ботом. Закройте тест и откройте снова из бота.";return}
+  if(!d.subscribed){st.v="sub";render();return}
+  st.sent=d.sent;st.v="res";render()}catch(e){$("askmsg").textContent="Нет связи. Проверьте интернет и нажмите ещё раз."}finally{$("send").disabled=false}};
+$("sph").onclick=e=>{const b=e.target.closest(".pick");if(!b)return;ask.sphere=b.dataset.s;for(const x of $("sph").children)x.classList.toggle("sel",x===b)};
+$("send").onclick=()=>{ask.wish=$("wish").value.trim();finishTG()};
+$("subgo").onclick=()=>{TG.openTelegramLink("https://t.me/motivationforhappy")};
+$("subchk").onclick=async()=>{$("submsg").textContent="Проверяю…";try{const d=await post({check:1});if(d.subscribed){$("submsg").textContent="";st.v="ask";render();finishTG()}else $("submsg").textContent="Пока не вижу подписки. Подпишитесь и нажмите ещё раз."}catch(e){$("submsg").textContent="Нет связи, попробуйте ещё раз."}};
 const save=()=>window.claude?.hot?.snapshot?.(()=>st);
 const render=()=>{if(st.v==="q")drawQ();if(st.v==="res")drawR();show(st.v)};
 $("go").onclick=()=>{st={v:"q",i:0,ans:[]};render();save()};
-$("opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;st.ans[st.i]=+b.dataset.v;if(st.i<Q.length-1){st.i++;st.v="q"}else st.v="res";render();save()};
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;st.ans[st.i]=+b.dataset.v;if(st.i<Q.length-1){st.i++;st.v="q"}else st.v=inTG?"ask":"res";render();save()};
 $("back").onclick=()=>{if(st.i>0){st.i--;render();save()}};
 $("again").onclick=()=>{st={v:"start",i:0,ans:[]};render();save()};
 $("copy").onclick=async()=>{const r=calc(),txt="Мой результат теста на границы: "+P[r.k].n+". Труднее всего: "+Z[r.weak].toLowerCase()+". РАЗБОР";try{await navigator.clipboard.writeText(txt);$("copied").textContent="Скопировано. Можно вставить в сообщение мне."}catch(e){$("copied").textContent=txt}};
