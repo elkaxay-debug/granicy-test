@@ -210,7 +210,7 @@ $("zones").innerHTML=["a","b","c","d"].map(z=>'<div class="z'+(z===r.weak?' low'
 if(inTG){$("cta").innerHTML='<h2>'+(st.sent?"Я отправила вам разбор в чат":"Хотите разобрать вашу ситуацию?")+'</h2><p style="margin:0">'+(st.sent?"Загляните в чат с ботом: там ваш результат, первый шаг и запись на бесплатную диагностику.":"Бесплатная диагностика 40 минут: посмотрим, где ваши границы проседают и что с этим делать.")+'</p><div class="row"><a class="btn" href="https://calendar.app.google/8CZfbbYYepurK6oZ7" target="_blank" rel="noopener">Записаться на диагностику</a></div>'}
 $("sname").textContent=s.n;$("stext").textContent=s.t;$("ssay").textContent=s.s;$("copied").textContent=""};
 
-const API="__API_URL__";
+const API="https://script.google.com/macros/s/AKfycbzXNZZcH4N0JezDKeMj1xkeKqKiC2-23KRJbpw-0Z-PwZwLygudAoav6RWIvngP5bw/exec";
 const TG=window.Telegram&&window.Telegram.WebApp;const inTG=!!(TG&&TG.initData);
 if(TG){try{TG.ready();TG.expand()}catch(e){}}
 let ask={sphere:"",wish:""};
