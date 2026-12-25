@@ -180,3 +180,76 @@ function followUp() {
     sh.getRange(i + 1, 14).setValue(res.ok ? 'отправлено' : 'не дошло');
   }
 }
+
+// ---------- переписка: автоответ, пересылка Эльмире, её ответы ----------
+const ADMIN_ID = 1109313767; // Эльмира
+const MINI_APP = 'https://elkaxay-debug.github.io/granicy-test/';
+
+function installPolling() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (t.getHandlerFunction() === 'poll') ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger('poll').timeBased().everyMinutes(1).create();
+}
+
+function msgSheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName('Сообщения');
+  if (!sh) {
+    sh = ss.insertSheet('Сообщения');
+    sh.appendRow(['Дата', 'Telegram ID', '@ник', 'Имя', 'Кто пишет', 'Текст']);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, 6).setFontWeight('bold').setBackground('#EFE4DA');
+  }
+  return sh;
+}
+
+function poll() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    const props = PropertiesService.getScriptProperties();
+    const offset = Number(props.getProperty('OFFSET') || 0);
+    const res = tg('getUpdates', { offset: offset, timeout: 0, allowed_updates: ['message'] });
+    if (!res.ok) return;
+    let next = offset;
+    res.result.forEach(u => {
+      next = Math.max(next, u.update_id + 1);
+      try { handle_(u.message, props); } catch (e) { console.error(e); }
+    });
+    if (next !== offset) props.setProperty('OFFSET', String(next));
+  } finally { lock.releaseLock(); }
+}
+
+function handle_(m, props) {
+  if (!m || !m.chat || m.chat.type !== 'private') return;
+  const from = m.from || {};
+  const text = m.text || m.caption || (m.sticker ? '[стикер]' : m.voice ? '[голосовое]' : m.photo ? '[фото]' : '[сообщение]');
+  const nick = from.username ? '@' + from.username : '';
+  const name = [from.first_name, from.last_name].filter(Boolean).join(' ');
+
+  // Эльмира отвечает на пересланное сообщение — отправляем человеку
+  if (from.id === ADMIN_ID && m.reply_to_message) {
+    const to = props.getProperty('MAP_' + m.reply_to_message.message_id);
+    if (to) {
+      const r = tg('sendMessage', { chat_id: Number(to), text: text });
+      msgSheet_().appendRow([new Date(), to, '', '', 'Эльмира', text]);
+      tg('sendMessage', { chat_id: ADMIN_ID, text: r.ok ? '✓ Отправлено' : 'Не дошло: человек мог заблокировать бота.', reply_to_message_id: m.message_id });
+    } else {
+      tg('sendMessage', { chat_id: ADMIN_ID, text: 'Не нашла, кому это отправить. Ответьте свайпом на сообщение с 💬.' });
+    }
+    return;
+  }
+
+  if (/^\/start/.test(text)) {
+    tg('sendMessage', { chat_id: m.chat.id,
+      text: 'Здравствуйте! Я Эльмира, психолог 🌿\n\nЗдесь короткий тест на 3 минуты: насколько вы держите свои границы. В конце вы получите свой результат и первый шаг, который можно сделать уже сегодня.',
+      reply_markup: { inline_keyboard: [[{ text: 'Пройти тест', web_app: { url: MINI_APP } }]] } });
+    return;
+  }
+  if (from.id === ADMIN_ID) return;
+
+  msgSheet_().appendRow([new Date(), String(from.id), nick, name, 'Подписчица', text]);
+  tg('sendMessage', { chat_id: m.chat.id, text: 'Спасибо за сообщение! Я передала его Эльмире, она ответит вам здесь же 🤍' });
+  const f = tg('sendMessage', { chat_id: ADMIN_ID,
+    text: '💬 ' + (name || 'Без имени') + (nick ? ' (' + nick + ')' : '') + ':\n' + text + '\n\nЧтобы ответить, смахните это сообщение влево и напишите ответ.' });
+  if (f.ok) props.setProperty('MAP_' + f.result.message_id, String(from.id));
+}
