@@ -42,12 +42,41 @@ main{max-width:720px;margin:0 auto;padding:28px 18px 40px}
 .facts{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1.5px solid var(--acc);color:var(--acc);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:700}
 </style>
+<style>
+.demo{background:var(--acc);color:var(--on);border-radius:14px;padding:8px 14px;font-size:14px;font-weight:700;margin-bottom:14px;text-align:center}
+.chat{display:grid;gap:10px;justify-items:end}
+.bub{max-width:88%;text-align:start;padding:12px 18px;border-radius:20px 20px 6px 20px;border:1.5px solid var(--card2);background:var(--card);color:var(--ink);font-weight:700}
+.bub.sel,.wx.sel{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.wxs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.wx{display:grid;justify-items:center;gap:4px;padding:16px 8px;border-radius:20px;border:1.5px solid var(--card2);background:var(--card);color:var(--ink);font-weight:700}
+.wx b{font-size:38px;line-height:1}
+.sl{display:grid;gap:14px}
+.sl input{width:100%;accent-color:var(--acc);height:36px}
+.sl .lab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.sl output{font-family:"Cormorant Garamond",Georgia,serif;font-size:30px;color:var(--acc);text-align:center}
+.dots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.dots .dt{display:grid;justify-items:center;align-content:center;gap:8px;min-height:96px;padding:14px 8px;border-radius:20px;border:1.5px solid var(--card2);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-align:center}
+.pie{width:34px;height:34px;border-radius:50%;border:3px solid var(--acc);background:conic-gradient(var(--acc) var(--p),transparent 0)}
+.dots .dt.sel{background:var(--acc);border-color:var(--acc);color:var(--on)}.dots .dt.sel .pie{border-color:var(--on);background:conic-gradient(var(--on) var(--p),transparent 0)}
+.qhint{font-size:14px;color:var(--mute);margin:0 0 4px}
+.toast{margin-top:16px;padding:14px 18px;border-radius:20px 20px 20px 6px;background:var(--card2);font-weight:700;animation:up .35s ease}
+.picked::after{content:" ✓"}
+.collect{display:grid;gap:16px;align-content:center;min-height:340px}
+.collect p{display:flex;gap:12px;align-items:center;margin:0;opacity:0;animation:up .4s ease forwards}
+.collect p::before{content:"✓";display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--on);font-weight:800}
+.botmsg{background:var(--card2);border-radius:20px 20px 20px 6px;padding:14px 16px;font-size:15px;line-height:1.5;white-space:pre-line}
+.botmsg .bb{display:block;margin-top:10px;text-align:center;border:1.5px solid var(--acc);border-radius:12px;padding:8px;color:var(--acc);font-weight:700}
+.rv{opacity:0;transform:translateY(10px);transition:opacity .5s ease,transform .5s ease}
+.rv.in{opacity:1;transform:none}
+.z .t i{transition:width .9s ease}
+#petals{position:fixed;inset:0;pointer-events:none;z-index:9}
+</style>
 <section class="view on" id="v-start">
 <div class="card hero">
 <img class="cover" src="img/cover.jpg" alt="Женщина спокойно стоит у садовой калитки, рука на калитке" width="900" height="1125">
-<h1>Насколько вы <em>держите</em> свои границы?</h1>
-<p>16 коротких утверждений о том, как вы ведёте себя с мужем, детьми, родными и на работе. Отвечайте честно, как обычно бывает, а не как «правильно».</p>
-<div class="facts"><span class="chip">3 минуты</span><span class="chip">4 возможных результата</span><span class="chip">без регистрации</span></div>
+<h1>«Я же сильная, <em>справлюсь</em> сама»</h1>
+<p>Тест за 3 минуты покажет, чего вам стоит эта сила: где вы держите себя, а где отдаёте больше, чем готовы.</p>
+<div class="facts"><span class="chip">16 вопросов</span><span class="chip">3 минуты</span><span class="chip">личный разбор в конце</span></div>
 <div><button class="btn" id="go">Начать тест</button></div>
 <p class="fine">Это самопроверка, а не диагноз. Она помогает заметить, где вам труднее всего, и с чего начать.</p>
 </div>
@@ -104,6 +133,8 @@ textarea{width:100%;min-height:96px;border-radius:18px;border:1.5px solid var(--
 <div class="kicker">Результат почти готов</div>
 <h2 style="font-size:clamp(28px,6vw,38px)">Подпишитесь на канал, чтобы увидеть результат</h2>
 <p style="margin:0">Результат теста и личный разбор я отправляю подписчицам канала «Границы»: там каждую неделю выходят новые серии и спокойные фразы для трудных разговоров.</p>
+<p style="margin:0">Вот что я пришлю вам в чат сразу после подписки 🎁</p>
+<div class="botmsg" id="botprev"></div>
 <div><button class="btn" id="subgo">Подписаться на канал</button></div>
 <div><button class="btn ghost" id="subchk">Я подписалась, показать результат</button></div>
 <p class="fine" id="submsg" aria-live="polite"></p>
@@ -131,10 +162,33 @@ textarea{width:100%;min-height:96px;border-radius:18px;border:1.5px solid var(--
 .tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 </style>
 <style>.pimg{width:100%;height:auto;max-height:380px;object-fit:cover;object-position:50% 8%;border-radius:20px;display:block;margin-bottom:18px}</style>
+<section class="view" id="v-collect"><div class="card collect" id="collect"></div></section>
+
+<style>
+.gatebox{display:grid;gap:18px;justify-items:center;text-align:center;padding-top:10px}
+.gate3d{width:240px;height:220px;position:relative;perspective:700px;cursor:pointer;border:0;background:none;padding:0}
+.gate3d .post{position:absolute;bottom:0;width:16px;height:200px;background:#8a6a55;border-radius:6px}
+.gate3d .post.l{left:4px}.gate3d .post.r{right:4px}
+.gate3d .door{position:absolute;bottom:6px;width:100px;height:170px;transition:transform 1.1s cubic-bezier(.3,.7,.2,1);background:repeating-linear-gradient(90deg,#c9a689 0 14px,#b38d70 14px 18px);border-radius:10px 10px 4px 4px;box-shadow:inset 0 0 0 3px #9c7a61}
+.gate3d .door.l{left:20px;transform-origin:left center}
+.gate3d .door.r{right:20px;transform-origin:right center}
+.gate3d .glow{position:absolute;inset:30px 30px 6px;border-radius:12px;background:radial-gradient(circle at 50% 60%,#fff6e8,#f3d9c4 60%,transparent 75%);opacity:0;transition:opacity 1s}
+.gate3d.open .door.l{transform:rotateY(-78deg)}
+.gate3d.open .door.r{transform:rotateY(78deg)}
+.gate3d.open .glow{opacity:1}
+.tap{animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.04)}}
+</style>
+<section class="view" id="v-gate"><div class="card gatebox">
+<div class="kicker">Ваш результат уже за калиткой</div>
+<h2 style="font-size:clamp(28px,6vw,36px)">Откройте её сами</h2>
+<button class="gate3d tap" id="gatebtn" aria-label="Открыть калитку и увидеть результат"><span class="glow"></span><span class="post l"></span><span class="post r"></span><span class="door l"></span><span class="door r"></span></button>
+<p class="fine">Нажмите на калитку</p>
+</div></section>
 <section class="view" id="v-res">
 <div class="card res">
 <img class="pimg" id="rimg" alt="" width="900" height="1125">
-<div class="kicker">Ваш результат</div>
+<div class="kicker" id="rkick">Ваш результат</div>
 <h1 id="rname"></h1>
 <p class="lead" id="rtext"></p>
 <p id="rextra" hidden></p>
@@ -157,6 +211,8 @@ textarea{width:100%;min-height:96px;border-radius:18px;border:1.5px solid var(--
 <p class="fine" style="color:inherit;opacity:.85;margin:0">Telegram: @elmira_psyholog · Instagram: @psychologist_elmira</p>
 </div>
 <div class="tools">
+<button class="btn" id="story">Карточка для сторис</button>
+<button class="btn ghost" id="friend">Отправить подруге</button>
 <button class="btn ghost" id="copy">Скопировать результат</button>
 <button class="link" id="again">Пройти заново</button>
 <span class="fine" id="copied" aria-live="polite"></span>
@@ -188,21 +244,35 @@ const Q=[
 ["c","После ссоры я извиняюсь первой, даже если не была неправа."],
 ["d","Я заранее держу дистанцию, чтобы меня не смогли ранить."]];
 const O=[["Почти никогда",0],["Иногда",1],["Часто",2],["Почти всегда",3]];
+const TYPES=["chat","wx","dots","btn"];
+const DOTS=[[0,"Почти никогда",0],[33,"Иногда",1],[66,"Часто",2],[100,"Почти всегда",3]];
+const CHAT=[["Это точно не про меня",0],["Бывает иногда",1],["Ох, часто",2],["Это прям я",3]];
+const WX=[["☀️","Почти никогда",0],["🌤","Иногда",1],["🌧","Часто",2],["⛈","Почти всегда",3]];
+const SL=["Почти никогда","Иногда","Часто","Почти всегда"];
+const CHEER={3:"Четверть позади 🌿 Правильных ответов здесь нет, только ваши.",7:"Уже половина! Вы честны с собой, а это и есть первый шаг.",11:"Осталось 4 вопроса. Совсем чуть-чуть."};
+
 const P={
 soft:{n:"«Удобная»",t:"Вы часто ставите чужие желания и настроение выше своих. Соглашаетесь, когда хочется отказаться, и чувствуете вину, когда выбираете себя. Со стороны вы надёжная и понимающая. А внутри копится усталость, и кажется, что вас не видят."},
-guilt:{n:"«Держу, но с чувством вины»",t:"Вы уже умеете сказать, что вам не подходит. Но это даётся дорого: потом вы прокручиваете разговор, сомневаетесь и иногда сдаёте назад, если на вас обиделись. Граница есть, просто пока она держится на силе воли, а не на спокойной уверенности."},
-wall:{n:"«Стена»",t:"Вы хорошо защищены: не жалуетесь, не просите, держите дистанцию. Обычно так закрываются после того, как однажды пустили близко и стало больно. Стена спасает от новых ран, но внутри неё одиноко. Границы бывают не только стеной, но и воротами, которые вы открываете сами."},
-gate:{n:"«Ворота»",t:"У вас гибкие границы. Вы умеете сказать «нет» без долгих оправданий, просить прямо и при этом оставаться близкой с людьми. Сложные ситуации бывают у всех, но в целом вы держите баланс между своими желаниями и чужими."}};
+guilt:{n:"«Держу, но оглядываюсь»",t:"Вы уже умеете сказать, что вам не подходит. Но это даётся дорого: потом вы прокручиваете разговор, сомневаетесь и иногда сдаёте назад, если на вас обиделись. Граница есть, просто пока она держится на силе воли, а не на спокойной уверенности."},
+wall:{n:"«Всё сама»",t:"Вы хорошо защищены: не жалуетесь, не просите, держите дистанцию. Обычно так закрываются после того, как однажды пустили близко и стало больно. Такая защита спасает от новых ран, но за ней бывает одиноко. Границы бывают не только стеной, но и калиткой, которую вы открываете сами."},
+gate:{n:"«Хозяйка границ»",t:"У вас гибкие границы. Вы умеете сказать «нет» без долгих оправданий, просить прямо и при этом оставаться близкой с людьми. Сложные ситуации бывают у всех, но в целом вы держите баланс между своими желаниями и чужими."}};
 const S={
 a:{n:"Первый шаг: пауза перед «да»",t:"Не отвечайте сразу. Возьмите время, чтобы понять, хотите ли вы этого на самом деле. И вернитесь с ответом, как обещали.",s:"«Мне нужно подумать. Отвечу завтра»."},
 b:{n:"Первый шаг: чьё это чувство?",t:"Когда рядом кто-то расстроен, спросите себя: это я сделала что-то не так, или у человека просто свой плохой день? За чувства другого взрослого вы не отвечаете.",s:"«Это его плохой день. Не мой»."},
 c:{n:"Первый шаг: граница про то, что сделаете вы",t:"Вместо «ты больше не будешь» скажите, что будете делать вы, если это повторится. И делайте это каждый раз. Так граница перестаёт зависеть от его настроения.",s:"«Если ты повышаешь голос, я заканчиваю разговор»."},
-d:{n:"Первый шаг: приоткрыть ворота",t:"Не нужно открываться всем. Выберите одного человека, которому доверяете чуть больше, и расскажите ему одну небольшую честную вещь о себе.",s:"«Мне сейчас непросто. Можно я просто расскажу?»"}};
+d:{n:"Первый шаг: приоткрыть калитку",t:"Не нужно открываться всем. Выберите одного человека, которому доверяете чуть больше, и расскажите ему одну небольшую честную вещь о себе.",s:"«Мне сейчас непросто. Можно я просто расскажу?»"}};
 const $=i=>document.getElementById(i);
 let st={v:"start",i:0,ans:[]};
 const show=v=>{for(const s of document.querySelectorAll(".view"))s.classList.toggle("on",s.id==="v-"+v);st.v=v;window.scrollTo(0,0)};
 const drawQ=()=>{const i=st.i,[z,t]=Q[i];$("qn").textContent="Вопрос "+(i+1)+" из "+Q.length;$("prog").style.width=(i/Q.length*100)+"%";$("qt").textContent=t;$("zone").textContent=Z[z];
-$("opts").innerHTML=O.map(([l,v])=>'<button class="opt'+(st.ans[i]===v?' sel':'')+'" data-v="'+v+'">'+l+'<span>'+v+'</span></button>').join("");$("back").style.visibility=i?"visible":"hidden"};
+const ty=TYPES[i%4],a=st.ans[i],op=$("opts");
+if(ty==="chat"){op.className="chat";op.innerHTML='<p class="qhint" style="justify-self:start">Что вы честно ответите себе?</p>'+CHAT.map(([l,v])=>'<button class="bub opt'+(a===v?' sel':'')+'" data-v="'+v+'">'+l+'</button>').join("")}
+else if(ty==="wx"){op.className="wxs";op.innerHTML=WX.map(([e,l,v])=>'<button class="wx opt'+(a===v?' sel':'')+'" data-v="'+v+'"><b>'+e+'</b>'+l+'</button>').join("")}
+else if(ty==="dots"){op.className="dots";op.innerHTML=DOTS.map(([e,l,v])=>'<button class="dt opt'+(a===v?' sel':'')+'" data-v="'+v+'"><i class="pie" style="--p:'+e+'%"></i>'+l+'</button>').join("")}
+else if(ty==="slider"){const cur=a??1;op.className="sl";op.innerHTML='<output id="slo">'+SL[cur]+'</output><input type="range" min="0" max="3" step="1" value="'+cur+'" id="sli" aria-label="Как часто"><div class="lab"><span>почти никогда</span><span>почти всегда</span></div><div><button class="btn" id="slok">Дальше</button></div>';
+ $("sli").oninput=e=>{$("slo").textContent=SL[+e.target.value]};$("slok").onclick=e=>{e.stopPropagation();answer(+$("sli").value)}}
+else{op.className="opts";op.innerHTML=O.map(([l,v])=>'<button class="opt'+(a===v?' sel':'')+'" data-v="'+v+'">'+l+'<span>'+v+'</span></button>').join("")}
+$("back").style.visibility=i?"visible":"hidden"};
 const calc=()=>{const sum={a:0,b:0,c:0,d:0};Q.forEach(([z],i)=>sum[z]+=st.ans[i]||0);const soft=sum.a+sum.b+sum.c;let k=soft>=22?"soft":sum.d>=7?"wall":soft>=12?"guilt":"gate";const weak=["a","b","c","d"].sort((x,y)=>sum[y]-sum[x])[0];return{sum,soft,k,weak}};
 const drawR=()=>{const r=calc(),p=P[r.k],s=S[r.weak];$("rname").textContent=p.n;const im=$("rimg");im.src="img/"+{soft:"udobnaya",guilt:"vina",wall:"stena",gate:"vorota"}[r.k]+".jpg";im.alt="Иллюстрация к профилю "+p.n;$("rtext").textContent=p.t;
 const ex=$("rextra");if(r.k==="soft"&&r.sum.d>=7){ex.hidden=false;ex.textContent="И ещё: по ответам видно, что вы при этом закрываетесь и мало кому доверяете. Так часто бывает после долгих лет терпения: снаружи уступаю, внутри никого не пускаю."}else ex.hidden=true;
@@ -211,6 +281,7 @@ if(inTG){$("cta").innerHTML='<h2>'+(st.sent?"Я отправила вам раз
 $("sname").textContent=s.n;$("stext").textContent=s.t;$("ssay").textContent=s.s;$("copied").textContent=""};
 
 const API="https://script.google.com/macros/s/AKfycbzXNZZcH4N0JezDKeMj1xkeKqKiC2-23KRJbpw-0Z-PwZwLygudAoav6RWIvngP5bw/exec";
+function openGate(){st.v="gate";show("gate");$("gatebtn").classList.remove("open")}
 const TG=window.Telegram&&window.Telegram.WebApp;const inTG=!!(TG&&TG.initData);
 if(TG){try{TG.ready();TG.expand()}catch(e){}}
 let ask={sphere:"",wish:""};
@@ -220,7 +291,7 @@ const finishTG=async()=>{const r=calc();$("askmsg").textContent="Секунду,
   const d=await post({k:r.k,weak:r.weak,sum:r.sum,sphere:ask.sphere,wish:ask.wish});
   if(!d.ok){$("askmsg").textContent="Не получилось связаться с ботом. Закройте тест и откройте снова из бота.";return}
   if(!d.subscribed){st.v="sub";render();return}
-  st.sent=d.sent;st.v="res";render()}catch(e){$("askmsg").textContent="Нет связи. Проверьте интернет и нажмите ещё раз."}finally{$("send").disabled=false}};
+  st.sent=d.sent;openGate()}catch(e){$("askmsg").textContent="Нет связи. Проверьте интернет и нажмите ещё раз."}finally{$("send").disabled=false}};
 $("sph").onclick=e=>{const b=e.target.closest(".pick");if(!b)return;ask.sphere=b.dataset.s;for(const x of $("sph").children)x.classList.toggle("sel",x===b)};
 $("send").onclick=()=>{ask.wish=$("wish").value.trim();finishTG()};
 $("subgo").onclick=()=>{TG.openTelegramLink("https://t.me/motivationforhappy")};
@@ -228,7 +299,37 @@ $("subchk").onclick=async()=>{$("submsg").textContent="Проверяю…";try{
 const save=()=>window.claude?.hot?.snapshot?.(()=>st);
 const render=()=>{if(st.v==="q")drawQ();if(st.v==="res")drawR();show(st.v)};
 $("go").onclick=()=>{st={v:"q",i:0,ans:[]};render();save()};
-$("opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;st.ans[st.i]=+b.dataset.v;if(st.i<Q.length-1){st.i++;st.v="q"}else st.v=inTG?"ask":"res";render();save()};
+let busy=false;
+const answer=v=>{if(busy)return;busy=true;st.ans[st.i]=v;const i=st.i;
+ const go=()=>{busy=false;if(i<Q.length-1){st.i++;st.v="q";render()}else collect()};
+ const card=$("opts").parentElement;
+ if(CHEER[i]){const t=document.createElement("p");t.className="toast";t.textContent=CHEER[i];card.appendChild(t);setTimeout(go,1700)}else setTimeout(go,350)};
+$("opts").onclick=e=>{const b=e.target.closest(".opt");if(!b)return;for(const x of $("opts").querySelectorAll(".opt"))x.classList.toggle("sel",x===b);b.classList.add("picked");answer(+b.dataset.v)};
+const collect=()=>{st.v="collect";show("collect");const c=$("collect");c.innerHTML='<h2 style="font-size:32px">Собираю ваш результат</h2>'+["Смотрю, где вам легко","Ищу, где труднее всего","Подбираю ваш первый шаг"].map((x,j)=>'<p style="animation-delay:'+(j*0.9+0.2)+'s">'+x+'</p>').join("");
+ setTimeout(()=>{const r=calc(),bp=$("botprev");bp.innerHTML="";const m=document.createElement("div");m.textContent="Ваш результат: "+P[r.k].n+"\n\nТруднее всего вам сейчас: "+Z[r.weak].toLowerCase()+".\n\nС чего начать: "+S[r.weak].t.split(".")[0]+".\nМожно сказать так: "+S[r.weak].s;bp.appendChild(m);const bb=document.createElement("span");bb.className="bb";bb.textContent="Записаться на бесплатную диагностику";bp.appendChild(bb);if(inTG){st.v="ask";render()}else openGate()},3100)};
+const TGW=window.Telegram&&window.Telegram.WebApp;
+const NAME=(TGW&&TGW.initDataUnsafe&&TGW.initDataUnsafe.user&&TGW.initDataUnsafe.user.first_name)||"Анна";
+
+$("gatebtn").onclick=()=>{const g=$("gatebtn");if(g.classList.contains("open"))return;g.classList.remove("tap");g.classList.add("open");setTimeout(()=>{st.v="res";render();$("rkick").textContent=NAME+", ваш профиль";reveal();petals()},1200)};
+$("friend").onclick=async()=>{const r=calc(),txt="Смотри, у меня в тесте про границы вышло "+P[r.k].n+". А у тебя? Пройди, это 3 минуты: ",url="https://t.me/elmira_granicy_bot";
+ if(TGW&&TGW.openTelegramLink){TGW.openTelegramLink("https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(txt));return}
+ try{if(navigator.share){await navigator.share({text:txt+url});return}}catch(e){}
+ try{await navigator.clipboard.writeText(txt+url);$("copied").textContent="Текст для подруги скопирован, вставьте его в сообщение."}catch(e){$("copied").textContent=txt+url}};
+const reveal=()=>{const box=document.querySelector("#v-res .res");const parts=[...box.children];parts.forEach(p=>p.classList.add("rv"));
+ const bars=[...document.querySelectorAll("#zones .t i")];bars.forEach(x=>{x.dataset.w=x.style.width;x.style.width="0"});
+ parts.forEach((p,j)=>setTimeout(()=>{p.classList.add("in");if(p.querySelector("#zones"))bars.forEach((x,k)=>setTimeout(()=>x.style.width=x.dataset.w,300+k*250))},j*450))};
+const petals=()=>{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const c=document.createElement("canvas");c.id="petals";document.body.append(c);const x=c.getContext("2d"),w=c.width=innerWidth,h=c.height=innerHeight,col=["#A0523D","#D9A08B","#EFC9B8"];
+ const z=Array.from({length:40},(_,i)=>({x:Math.random()*w,y:-20-Math.random()*h*.4,vx:(Math.random()-.5)*1.2,vy:1.5+Math.random()*2,r:Math.random()*6,s:6+Math.random()*6,c:col[i%3]})),t0=performance.now();
+ (function f(t){x.clearRect(0,0,w,h);z.forEach(p=>{p.x+=p.vx+Math.sin((t-t0)/400+p.r);p.y+=p.vy;p.r+=.04;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=.8;x.beginPath();x.ellipse(0,0,p.s,p.s/2,0,0,7);x.fill();x.restore()});t-t0<1800?requestAnimationFrame(f):c.remove()})(t0)};
+$("story").onclick=async()=>{const r=calc(),k={soft:"udobnaya",guilt:"vina",wall:"stena",gate:"vorota"}[r.k];const c=document.createElement("canvas");c.width=1080;c.height=1920;const x=c.getContext("2d");
+ x.fillStyle="#F7F1EC";x.fillRect(0,0,1080,1920);const im=new Image();im.src="img/"+k+".jpg";await im.decode();
+ x.save();x.beginPath();x.roundRect(90,170,900,1050,48);x.clip();x.drawImage(im,90,170,900,900*im.height/im.width);x.restore();
+ x.textAlign="center";x.fillStyle="#6B5D53";x.font="700 44px Manrope, sans-serif";x.fillText("Мой профиль в границах",540,1330);
+ let fs=104;x.fillStyle="#A0523D";do{x.font="italic 700 "+fs+"px 'Cormorant Garamond', serif";fs-=4}while(x.measureText(P[r.k].n).width>940&&fs>40);x.fillText(P[r.k].n,540,1470);
+ x.fillStyle="#2B2420";x.font="700 46px Manrope, sans-serif";x.fillText("Узнайте свой: напишите ТЕСТ",540,1640);
+ x.fillStyle="#6B5D53";x.font="500 42px Manrope, sans-serif";x.fillText("@psychologist_elmira",540,1720);
+ let im2=document.getElementById("storyimg");if(!im2){im2=document.createElement("img");im2.id="storyimg";im2.alt="Карточка для сторис";im2.style.cssText="width:100%;max-width:320px;border-radius:18px;display:block;margin:12px auto;box-shadow:0 10px 30px rgba(0,0,0,.12)";$("story").parentElement.after(im2);const n=document.createElement("p");n.className="fine";n.style.textAlign="center";n.textContent="Нажмите на картинку и удерживайте, чтобы сохранить и выложить в сторис";im2.after(n)}im2.src=c.toDataURL("image/png");im2.scrollIntoView({behavior:"smooth",block:"center"})};
+
 $("back").onclick=()=>{if(st.i>0){st.i--;render();save()}};
 $("again").onclick=()=>{st={v:"start",i:0,ans:[]};render();save()};
 $("copy").onclick=async()=>{const r=calc(),txt="Мой результат теста на границы: "+P[r.k].n+". Труднее всего: "+Z[r.weak].toLowerCase()+". РАЗБОР";try{await navigator.clipboard.writeText(txt);$("copied").textContent="Скопировано. Можно вставить в сообщение мне."}catch(e){$("copied").textContent=txt}};
